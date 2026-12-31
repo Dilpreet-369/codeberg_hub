@@ -12,6 +12,7 @@ cloudinary.config({
   api_secret: process.env.CLOUDINARY_API_SECRET,
 });
 
+const isProd = process.env.NODE_ENV === 'production';
 // ─── REGISTER CONTROLLER ───
 export const registerUser = asyncHandler(async (req, res) => {
   const { fullname, username, email, password } = req.body;
@@ -114,8 +115,8 @@ export const refreshAccessToken = asyncHandler(async (req, res) => {
 
   res.cookie('accessToken', accessToken, {
     httpOnly: true,
-    secure: process.env.NODE_ENV === 'production',  
-    sameSite: 'lax',
+    secure: isProd,  
+    sameSite: isProd ? 'none' : 'lax',
     maxAge: 15 * 60 * 1000, // 15 minutes
     path: '/',
   });
@@ -131,8 +132,8 @@ export const logoutUser = asyncHandler(async (req, res) => {
   // ✅ Clear BOTH cookies
   res.cookie('accessToken', '', {
     httpOnly: true,
-    secure: process.env.NODE_ENV === 'production',
-    sameSite: 'lax',
+    secure: isProd,
+    sameSite: isProd ? 'none' : 'lax',
     expires: new Date(0),
     path: '/',
   });
@@ -140,7 +141,7 @@ export const logoutUser = asyncHandler(async (req, res) => {
   res.cookie('refreshToken', '', {
     httpOnly: true,
     secure: process.env.NODE_ENV === 'production',
-    sameSite: 'lax',
+    sameSite: isProd ? 'none' : 'lax',
     expires: new Date(0),
     path: '/',
   });
@@ -282,8 +283,8 @@ export const deleteAccount = asyncHandler(async (req, res) => {
   // 5. Clear authentication/session cookies with environment-matched configuration flags
   const cookieOptions = {
     httpOnly: true,
-    secure: process.env.NODE_ENV === 'production',
-    sameSite: process.env.NODE_ENV === 'production' ? 'none' : 'lax',
+    secure: isProd,
+    sameSite:  isProd ? 'none' : 'lax',
     path: '/',
   };
 
